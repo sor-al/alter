@@ -1,0 +1,9 @@
+title: Alter
+server:
+  host: localhost
+  ports: [80, 443]
+features:
+  - name: convert
+    enabled: true
+  - name: upload
+    enabled: false

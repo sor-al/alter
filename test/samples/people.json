@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Ada",
+    "age": 36,
+    "ok": true,
+    "note": "likes, commas"
+  },
+  {
+    "name": "Grace",
+    "age": 45,
+    "ok": false,
+    "note": "says \"hi\""
+  },
+  {
+    "name": "Linus",
+    "age": 28,
+    "ok": true,
+    "note": "line\nbreak"
+  }
+]

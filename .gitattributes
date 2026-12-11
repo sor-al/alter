@@ -1,0 +1,23 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.heic binary
+*.psd binary
+*.wasm binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.flac binary
+*.glb binary
+*.3mf binary
+*.xlsx binary
+*.brep text

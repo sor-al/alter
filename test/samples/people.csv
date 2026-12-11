@@ -1,0 +1,5 @@
+name,age,ok,note
+Ada,36,True,"likes, commas"
+Grace,45,False,"says ""hi"""
+Linus,28,True,"line
+break"

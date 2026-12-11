@@ -1,0 +1,104 @@
+/*
+ * Alter: neutral defaults. Everything visual comes from these variables, so a host
+ * site restyles Alter by overriding them on .alter (or any parent); nothing here is site-specific.
+ */
+:where(.alter) {
+  --alter-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --alter-fg: #1b1f24;
+  --alter-muted: #5b6470;
+  --alter-bg: transparent;
+  --alter-surface: #ffffff;
+  --alter-border: #c9d1da;
+  --alter-accent: #1f5fbf;
+  --alter-accent-fg: #ffffff;
+  --alter-radius: 10px;
+  --alter-gap: 14px;
+  --alter-ok: #17692e;
+  --alter-warn: #8a5300;
+  --alter-bad: #a3262a;
+  --alter-focus: #1f5fbf;
+  --alter-shadow: none;
+}
+.alter {
+  font-family: var(--alter-font);
+  color: var(--alter-fg);
+  background: var(--alter-bg);
+  line-height: 1.45;
+  font-size: 1rem;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+@media (prefers-color-scheme: dark) {
+  :where(.alter:not([data-theme="light"])) {
+    --alter-fg: #e8ecf1; --alter-muted: #a3adba; --alter-surface: #1c2128; --alter-border: #39414c;
+    --alter-accent: #6aa5ff; --alter-accent-fg: #07131f; --alter-ok: #6ad48a; --alter-warn: #f0b862; --alter-bad: #ff8a8d; --alter-focus: #8ab8ff;
+  }
+}
+.alter *, .alter *::before, .alter *::after { box-sizing: border-box; }
+:where(.alter) :is(button, select, input) { font: inherit; color: inherit; }
+.alter [hidden] { display: none !important; }
+.alter :focus-visible { outline: 3px solid var(--alter-focus); outline-offset: 2px; }
+.alter-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.alter-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 28px 18px; border: 2px dashed var(--alter-border); border-radius: var(--alter-radius);
+  background: var(--alter-surface); transition: border-color .15s, background-color .15s;
+}
+.alter-drop.is-over { border-color: var(--alter-accent); }
+.alter-drop-text { margin: 0; color: var(--alter-muted); }
+
+.alter-button, .alter-pick {
+  appearance: none; cursor: pointer; text-decoration: none; display: inline-block; text-align: center;
+  padding: 10px 18px; min-height: 44px; border: 1px solid var(--alter-accent); border-radius: var(--alter-radius);
+  background: var(--alter-accent); color: var(--alter-accent-fg);
+}
+.alter-pick { background: var(--alter-surface); color: var(--alter-fg); border-color: var(--alter-border); }
+.alter-secondary { background: transparent; color: var(--alter-fg); border-color: var(--alter-border); }
+.alter-button:hover, .alter-pick:hover { filter: brightness(1.08); }
+
+.alter-live { margin: 8px 0 0; font-size: .9rem; color: var(--alter-muted); min-height: 1.4em; }
+.alter-jobs { list-style: none; margin: var(--alter-gap) 0; padding: 0; display: grid; gap: var(--alter-gap); }
+.alter-job {
+  display: grid; gap: 10px; padding: 14px; border: 1px solid var(--alter-border); border-radius: var(--alter-radius);
+  background: var(--alter-surface); box-shadow: var(--alter-shadow);
+}
+.alter-job-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.alter-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.alter-meta { color: var(--alter-muted); font-size: .9rem; white-space: nowrap; }
+.alter-remove { margin-left: auto; width: 44px; height: 44px; margin-block: -10px; border: 0; background: none; font-size: 1.5rem; cursor: pointer; color: var(--alter-muted); }
+.alter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.alter-select { min-height: 44px; padding: 6px 10px; border: 1px solid var(--alter-border); border-radius: var(--alter-radius); background: var(--alter-surface); max-width: 100%; }
+.alter-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; font-size: .85rem; white-space: nowrap; }
+.alter-badge--local { color: var(--alter-ok); }
+.alter-badge--lossy { color: var(--alter-warn); }
+.alter-badge--impossible { color: var(--alter-bad); }
+.alter-note { margin: 0; color: var(--alter-muted); font-size: .92rem; }
+.alter-note p { margin: 6px 0 0; }
+.alter-note p:first-of-type { margin-top: 8px; }
+.alter-error { margin: 0; color: var(--alter-bad); font-weight: 600; }
+.alter-options { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.alter-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
+.alter-opt input[type=number] { width: 7ch; padding: 4px 6px; border: 1px solid var(--alter-border); border-radius: 6px; background: var(--alter-surface); }
+.alter-opt select { padding: 4px 8px; border: 1px solid var(--alter-border); border-radius: 6px; background: var(--alter-surface); }
+.alter-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.alter-bar { flex: 1 1 12rem; height: 10px; accent-color: var(--alter-accent); }
+.alter-stage { color: var(--alter-muted); font-size: .9rem; }
+.alter-result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.alter-all { margin-bottom: var(--alter-gap); }
+.alter-privacy { color: var(--alter-muted); font-size: .9rem; text-align: center; margin: var(--alter-gap) 0 0; }
+
+.alter-formats { margin-top: var(--alter-gap); border: 1px solid var(--alter-border); border-radius: var(--alter-radius); background: var(--alter-surface); padding: 4px 14px; }
+.alter-formats summary { cursor: pointer; padding: 10px 0; font-weight: 600; min-height: 44px; }
+.alter-formats h3 { font-size: 1rem; margin: 14px 0 6px; }
+.alter-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.alter-table th, .alter-table td { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--alter-border); vertical-align: top; font-weight: 400; }
+.alter-table thead th { font-weight: 600; border-top: 0; }
+.alter-table tbody th small { color: var(--alter-muted); }
+.alter-dash { color: var(--alter-muted); }
+
+@media (max-width: 480px) {
+  .alter-table { font-size: .85rem; }
+  .alter-badge { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .alter * { transition: none !important; } }

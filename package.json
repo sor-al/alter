@@ -1,0 +1,26 @@
+{
+  "name": "alter",
+  "version": "0.1.0",
+  "description": "Free, ad-free, privacy-first file converter that runs entirely in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/node/*.test.mjs\"",
+    "serve": "node scripts/serve.mjs",
+    "samples": "node scripts/make-samples.mjs"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "ag-psd": "^34.2.6",
+    "dxf-parser": "^1.1.2",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "libheif-js": "^1.23.7",
+    "occt-import-js": "^0.0.23",
+    "smol-toml": "^1.9.1",
+    "wawoff2": "^2.0.1",
+    "yaml": "^2.9.1"
+  }
+}

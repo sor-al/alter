@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Alter: a private file converter</title>
+<meta name="description" content="Convert files in your browser. Nothing is uploaded.">
+<link rel="stylesheet" href="alter.css">
+<link rel="stylesheet" href="standalone.css">
+</head>
+<body>
+<main>
+  <h1>Alter</h1>
+  <p class="lead">Convert images, 3D models, fonts, data, archives and audio. It all happens in your browser: your files never leave this device.</p>
+  <div data-alter></div>
+</main>
+<script type="module" src="alter.js"></script>
+</body>
+</html>
