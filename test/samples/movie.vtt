@@ -1,0 +1,11 @@
+WEBVTT
+
+NOTE comment
+
+00:01.000 --> 00:03.500 align:start
+Hello <c.yellow>there</c>.
+
+cue2
+01:02.250 --> 01:04.000
+Second line
+over two rows

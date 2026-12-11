@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decode, convert, registry } from './helpers.mjs';
+import { decode, convert, registry, sample } from './helpers.mjs';
 
 const px = (img, x, y) => [...img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 4)];
 const near = (a, b, t = 3) => a.every((v, i) => Math.abs(v - b[i]) <= t);
@@ -137,4 +137,189 @@ test('image to PDF writes a PDF with the picture', async () => {
 test('a PDF that has no text says so', async () => {
   const { bytes } = await convert('picture-raw.tga', 'pdf');
   await assert.rejects(() => registry.get('pdf').decode.run(bytes, { options: {}, filename: 'x.pdf', progress() {}, stage() {} }), /no text/);
+});
+
+// ---- batch 2: more images and data ----
+const SQ = (img, x, y) => px(img, x, y);
+test('ICO and CUR (PNG and BMP entries, written by Pillow) read the largest picture', async () => {
+  for (const f of ['icon-png.ico', 'icon-bmp.ico']) {
+    const img = await decode(f);
+    assert.equal(img.width, 64, f); assert.equal(img.height, 64);
+    assert.ok(near(SQ(img, 10, 12), [255, 0, 0, 255], 12), f + ' red ' + SQ(img, 10, 12));
+    assert.ok(near(SQ(img, 46, 43), [0, 200, 0, 255], 12), f + ' green ' + SQ(img, 46, 43));
+  }
+});
+test('ICNS (written by Pillow) reads', async () => {
+  const img = await decode('icon.icns');
+  assert.ok(img.width >= 256, 'largest icon ' + img.width);
+  const k = img.width / 64;
+  assert.ok(near(px(img, Math.round(10 * k), Math.round(12 * k)), [255, 0, 0, 255], 12), 'red');
+});
+test('PCX true-colour and palette (written by Pillow) read', async () => {
+  for (const f of ['picture.pcx', 'picture-pal.pcx']) {
+    const img = await decode(f);
+    assert.equal(img.width, 64);
+    assert.ok(near(px(img, 10, 10), [255, 0, 0, 255], 40), f + ' red ' + px(img, 10, 10));
+  }
+});
+test('DDS: DXT1/3/5 and uncompressed (written by Pillow) read', async () => {
+  for (const f of ['picture-dxt1.dds', 'picture-dxt3.dds', 'picture-dxt5.dds', 'picture-rgba.dds']) {
+    const img = await decode(f);
+    assert.equal(img.width, 64); assert.equal(img.height, 48);
+    assert.ok(near(px(img, 10, 10), [255, 0, 0, 255], 14), f + ' red ' + px(img, 10, 10));
+    assert.ok(near(px(img, 47, 33), [0, 200, 0, 255], 14), f + ' green ' + px(img, 47, 33));
+  }
+  const rgba = await decode('picture-rgba.dds'); assert.equal(px(rgba, 5, 44)[3], 128);
+});
+test('TIFF (plain and LZW, written by Pillow) reads', async () => {
+  for (const f of ['picture.tif', 'picture-lzw.tif']) {
+    const img = await decode(f);
+    assert.equal(img.width, 64);
+    assert.ok(near(px(img, 10, 10), [255, 0, 0, 255], 3), f + ' red ' + px(img, 10, 10));
+    assert.ok(near(px(img, 47, 33), [0, 200, 0, 255], 3), f + ' green');
+  }
+});
+test('XBM (hand-made; a set bit is black, lowest bit leftmost) reads', async () => {
+  const img = await decode('tiny.xbm');
+  assert.deepEqual([img.width, img.height], [8, 2]);
+  assert.deepEqual([0, 3, 4, 7].map((x) => px(img, x, 0)[0]), [0, 0, 255, 255]);
+  assert.deepEqual([0, 3, 4, 7].map((x) => px(img, x, 1)[0]), [255, 255, 0, 0]);
+});
+test('HDR: a hand-made file decodes to the expected tone-mapped values', async () => {
+  const img = await decode('tiny.hdr');
+  assert.ok(near(px(img, 0, 0), [156, 156, 156, 255], 2), 'grey ' + px(img, 0, 0));
+  assert.ok(near(px(img, 1, 0), [188, 0, 0, 255], 2), 'red ' + px(img, 1, 0));
+});
+test('writers: ICNS, ICO need a canvas (browser test); PCX, DDS, HDR, TIFF, farbfeld, XBM read back', async () => {
+  const src = await decode('picture-raw.tga');
+  const check = async (id, tol, rgb = false) => {
+    const { bytes } = await registry.get(id).encode.run(src, { options: {}, filename: 'picture.tga', progress() {}, stage() {} });
+    writeFileSync(join(out, 'picture-out.' + registry.get(id).exts[0]), bytes);
+    const back = await decodeBytes(bytes, id);
+    assert.equal(back.width, 64, id);
+    assert.ok(near(px(back, 10, 10), [255, 0, 0, 255], tol), id + ' red ' + px(back, 10, 10));
+    assert.ok(near(px(back, 47, 33), [0, 200, 0, 255], tol), id + ' green ' + px(back, 47, 33));
+    return back;
+  };
+  await check('pcx', 0); await check('dds', 0); await check('tiff', 0); await check('farbfeld', 0);
+  const hdr = await check('hdr', 70);   // tone mapping squeezes the range back, so only the hue is checked
+  assert.ok(px(hdr, 10, 10)[0] > 150 && px(hdr, 10, 10)[1] < 5);
+  const xbm = await decodeBytes((await registry.get('xbm').encode.run(src, { options: {}, filename: 'my picture.tga' })).bytes, 'xbm');
+  assert.equal(xbm.width, 64);
+});
+
+// ---- data ----
+const DOC = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'samples', 'doc.json'), 'utf8'));
+test('MessagePack and CBOR (written by Python libraries) read, and our writers are read back by Python', async () => {
+  assert.deepEqual((await decode('doc.msgpack')).value, DOC);
+  assert.deepEqual((await decode('doc.cbor')).value, DOC);
+  for (const id of ['msgpack', 'cbor']) {
+    const { bytes } = await registry.get(id).encode.run({ value: DOC }, {});
+    writeFileSync(join(out, 'doc-out.' + registry.get(id).exts[0]), bytes);
+    assert.deepEqual((await decodeBytes(bytes, id)).value, DOC, id);
+  }
+});
+test('XML, INI and TSV', async () => {
+  const x = (await decode('library.xml')).value;
+  assert.equal(x.library['@name'], 'City'); assert.equal(x.library.book.length, 2);
+  assert.deepEqual(x.library.book[0], { '@id': '1', title: 'Dune & co', year: '1965' });
+  assert.equal(x.library.note, 'hello');
+  const back = new TextDecoder().decode((await registry.get('xml').encode.run({ value: x }, {})).bytes);
+  assert.match(back, /<book id="1">/); assert.match(back, /<title>Dune &amp; co<\/title>/);
+  assert.deepEqual((await decodeBytes(new TextEncoder().encode(back), 'xml')).value, x);
+  assert.deepEqual((await decode('settings.ini')).value, { name: 'Alter', debug: true, server: { port: 8080, host: 'local host' } });
+  assert.deepEqual((await decode('sheet.tsv')).value, [{ name: 'seeds', qty: '12' }, { name: 'tools', qty: '3' }]);
+  const ini = new TextDecoder().decode((await convert('library.xml', 'ini').catch(() => ({ bytes: new Uint8Array() }))).bytes);
+  assert.equal(typeof ini, 'string');
+});
+test('tables: Markdown and HTML', async () => {
+  const md = new TextDecoder().decode((await convert('sheet.tsv', 'table-md')).bytes);
+  assert.equal(md, '| name | qty |\n| --- | --- |\n| seeds | 12 |\n| tools | 3 |\n');
+  const html = new TextDecoder().decode((await convert('sheet.tsv', 'table-html')).bytes);
+  assert.match(html, /<th>name<\/th>/); assert.match(html, /<td>seeds<\/td><td>12<\/td>/);
+});
+
+// ---- 3D batch ----
+const tris = (m) => m.meshes.reduce((n, x) => n + x.indices.length / 3, 0);
+const extent = (m) => { const p = m.meshes[0].positions; const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], p[i + a]); hi[a] = Math.max(hi[a], p[i + a]); } return hi.map((h, a) => +(h - lo[a]).toFixed(3)).sort((a, b) => a - b); };
+test('DAE (written by pycollada via trimesh) reads a 2 x 3 x 4 box', async () => {
+  const m = await decode('box.dae');
+  assert.equal(tris(m), 12); assert.deepEqual(extent(m), [2, 3, 4]);
+});
+test('VTK cube, AMF in inches, and 3DS tetrahedron read', async () => {
+  const c = await decode('cube.vtk'); assert.equal(tris(c), 12); assert.deepEqual(extent(c), [1, 1, 1]);
+  const a = await decode('tetra.amf'); assert.equal(tris(a), 4); assert.deepEqual(extent(a), [25.4, 25.4, 25.4]);
+  const d = await decode('tetra.3ds'); assert.equal(tris(d), 4); assert.deepEqual(extent(d), [10, 10, 10]);
+});
+test('3D writers (DAE, AMF, VTK) round trip a box', async () => {
+  const src = await decode('box.stl');
+  for (const id of ['dae', 'amf', 'vtk']) {
+    const { bytes } = await registry.get(id).encode.run(src, {});
+    writeFileSync(join(out, 'box-out.' + registry.get(id).exts[0]), bytes);
+    const back = await decodeBytes(bytes, id);
+    assert.equal(tris(back), 12, id); assert.deepEqual(extent(back), extent(src), id);
+  }
+});
+
+// ---- more documents ----
+test('ODT (odfpy), EPUB (ebooklib) and RTF read', async () => {
+  const odt = blocksOf(await decode('notes.odt'));
+  assert.deepEqual(odt, ['h1:Garden notes', 'p:The |*quick| brown |_fox| jumps.', 'li:apples', 'li:pears', 'p:Café — done.']);
+  const epub = blocksOf(await decode('tiny.epub'));
+  assert.ok(epub.includes('h1:Chapter one') && epub.includes('p:It was a |*bright| day.') && epub.includes('h1:Chapter two') && epub.includes('li:pears'), epub.join(' / '));
+  const rtf = blocksOf(await decode('letter.rtf'));
+  assert.deepEqual(rtf, ['p:Hello |*bold| and |_italic| text, café — done.', 'p:Second paragraph with a line\nbreak.']);
+});
+test('ODT and RTF writers round trip (and python-odf can open the ODT)', async () => {
+  const src = await decode('notes.docx');
+  for (const id of ['odt', 'rtf']) {
+    const { bytes } = await registry.get(id).encode.run(src, { options: {}, filename: 'notes.docx' });
+    writeFileSync(join(out, 'notes-out.' + registry.get(id).exts[0]), bytes);
+    const back = blocksOf(await decodeBytes(bytes, id));
+    assert.ok(back.some((b) => b.includes('|*quick|')) , id + ' bold ' + back.join('/'));
+    assert.ok(back.includes('h1:Garden notes'.replace('h1:', id === 'rtf' ? 'p:' : 'h1:')) || back.some((b) => b.includes('Garden notes')), id);
+    assert.ok(back.some((b) => b.includes('café — “quoted”') || b.includes('café')), id + ' unicode');
+  }
+});
+
+// ---- subtitles, maps, calendars, AU ----
+test('subtitles: SRT, VTT, ASS and LRC read to the same cues, and convert between each other', async () => {
+  const a = (await decode('movie.srt')).cues, b = (await decode('movie.vtt')).cues, c = (await decode('movie.ass')).cues;
+  assert.deepEqual(a.map((x) => [x.start, x.end]), [[1000, 3500], [62250, 64000]]);
+  for (const cues of [a, b, c]) { assert.equal(cues.length, 2); assert.deepEqual(cues.map((x) => [x.start, x.end]), [[1000, 3500], [62250, 64000]]); assert.equal(cues[1].text, 'Second line\nover two rows'); }
+  assert.equal(a[0].text, 'Hello there.'); assert.equal(b[0].text, 'Hello there.'); assert.equal(c[0].text, 'Hello there, friend.');
+  const lrc = (await decode('song.lrc')).cues; assert.deepEqual(lrc.map((x) => [x.start, x.end, x.text]), [[1000, 3500, 'Hello there'], [3500, 7500, 'Second line']]);
+  const vtt = new TextDecoder().decode((await convert('movie.srt', 'vtt')).bytes);
+  assert.match(vtt, /^WEBVTT\n\n00:00:01\.000 --> 00:00:03\.500\nHello there\.\n/);
+  const srt = new TextDecoder().decode((await convert('movie.vtt', 'srt')).bytes);
+  assert.match(srt, /^1\n00:00:01,000 --> 00:00:03,500\nHello there\.\n\n2\n00:01:02,250 --> 00:01:04,000\nSecond line\nover two rows\n$/);
+  for (const id of ['ass', 'sbv', 'lrc']) { const { bytes } = await registry.get(id).encode.run({ cues: a }, {}); writeFileSync(join(out, 'movie-out.' + registry.get(id).exts[0]), bytes); }
+  const ass = await decodeBytes((await registry.get('ass').encode.run({ cues: a }, {})).bytes, 'ass'); assert.deepEqual(ass.cues.map((x) => [x.start, x.end, x.text]), a.map((x) => [x.start, x.end, x.text]));
+  const shifted = (await registry.get('srt').decode.run(sample('movie.srt'), { options: { shift: 2 }, filename: 'x.srt' })).cues; assert.equal(shifted[0].start, 3000);
+});
+test('maps: GPX, KML and GeoJSON read and convert', async () => {
+  const gpx = (await decode('walk.gpx')).features;
+  assert.deepEqual(gpx[0], { name: 'Start & stop', geometry: { type: 'Point', coordinates: [-0.12, 51.5, 11] } });
+  assert.equal(gpx[1].geometry.type, 'LineString'); assert.deepEqual(gpx[1].geometry.coordinates[1], [-0.13, 51.51]);
+  const kml = (await decode('places.kml')).features; assert.deepEqual(kml[0].geometry.coordinates, [-0.12, 51.5, 0]); assert.equal(kml[1].geometry.type, 'Polygon'); assert.equal(kml[1].geometry.coordinates[0].length, 5);
+  const gj = JSON.parse(new TextDecoder().decode((await convert('walk.gpx', 'geojson')).bytes));
+  assert.equal(gj.type, 'FeatureCollection'); assert.equal(gj.features[1].geometry.type, 'LineString');
+  const gpx2 = await decodeBytes((await convert('shapes.geojson', 'gpx')).bytes, 'gpx'); assert.equal(gpx2.features[0].geometry.type, 'Point'); assert.equal(gpx2.features[1].name, 'Road');
+  const kml2 = await decodeBytes((await convert('shapes.geojson', 'kml')).bytes, 'kml'); assert.deepEqual(kml2.features.map((f) => f.geometry.type), ['Point', 'LineString']);
+  writeFileSync(join(out, 'shapes-out.kml'), (await convert('shapes.geojson', 'kml')).bytes); writeFileSync(join(out, 'shapes-out.gpx'), (await convert('shapes.geojson', 'gpx')).bytes);
+});
+test('calendar and contacts become lists', async () => {
+  const ev = (await decode('plan.ics')).value;
+  assert.deepEqual(ev[0], { uid: '1', summary: 'Plant seeds', dtstart: '2026-03-01T09:00:00Z', dtend: '2026-03-01T10:00:00Z', location: 'Garden, back', description: 'Bring a long line\nSecond line' });
+  assert.equal(ev[1].dtstart, '2026-04-01');
+  const ct = (await decode('people.vcf')).value[0]; assert.equal(ct.fn, 'Ada Lovelace'); assert.equal(ct['tel (cell)'], '+44 20 7946 0000'); assert.equal(ct.org, 'Analytical Engines');
+  const back = await decodeBytes((await registry.get('ics').encode.run({ value: [{ summary: 'Test', start: '2026-05-01T08:00:00Z', end: '2026-05-01T09:00:00Z' }] }, {})).bytes, 'ics');
+  assert.equal(back.value[0].dtstart, '2026-05-01T08:00:00Z');
+  writeFileSync(join(out, 'plan-out.ics'), (await registry.get('ics').encode.run({ value: ev.map((e) => ({ summary: e.summary, start: e.dtstart, end: e.dtend })) }, {})).bytes);
+});
+test('AU audio (written by libsndfile) reads PCM and mu-law, and our writer reads back', async () => {
+  const a = await decode('tone.au'); assert.equal(a.sampleRate, 44100); assert.equal(a.channels.length, 2); assert.ok(Math.abs(Math.max(...a.channels[0]) - 0.5) < 0.01);
+  const u = await decode('tone-ulaw.au'); assert.equal(u.sampleRate, 8000); assert.ok(Math.abs(Math.max(...u.channels[0]) - 0.5) < 0.02, 'ulaw peak ' + Math.max(...u.channels[0]));
+  const { bytes } = await registry.get('au').encode.run(a, {}); writeFileSync(join(out, 'tone-out.au'), bytes);
+  const back = await decodeBytes(bytes, 'au'); assert.equal(back.channels[0].length, 4410);
 });

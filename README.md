@@ -17,15 +17,17 @@ files, glTF/STL/3MF models, fonts, spreadsheets and archives, with an honest lab
 
 | Group | Reads | Writes |
 |---|---|---|
-| Images | PNG, JPEG, WebP, BMP, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG, TGA, QOI, PPM/PGM/PBM | PNG, JPEG, WebP, BMP, ICO, TGA, QOI, PPM |
-| 3D models | STL, OBJ, PLY, OFF, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, OFF, GLB, 3MF |
+| Images | PNG, JPEG, WebP, BMP, ICO/CUR, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG, TGA, QOI, PPM/PGM/PBM, TIFF, ICNS, PCX, DDS, Radiance HDR, farbfeld, XBM | PNG, JPEG, WebP, BMP, ICO, TGA, QOI, PPM, TIFF, ICNS, PCX, DDS, HDR, farbfeld, XBM; any picture to PDF |
+| 3D models | STL, OBJ, PLY, OFF, DAE (COLLADA), AMF, VTK, 3DS, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, OFF, DAE, AMF, VTK, GLB, 3MF |
 | Engineering | STEP, IGES, BREP (meshed) | via the 3D formats above |
 | Drawings | DXF (2D) | SVG |
 | Fonts | TTF, OTF, WOFF, WOFF2 | TTF, OTF, WOFF, WOFF2 |
-| Data | JSON, JSON Lines, CSV/TSV, YAML, TOML, XLSX | JSON, JSON Lines, CSV, YAML, TOML, XLSX |
+| Data | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI/.properties/.env, XLSX, MessagePack, CBOR, calendars (ICS), contacts (VCF) | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI, XLSX, MessagePack, CBOR, ICS, VCF, Markdown and HTML tables |
+| Documents | DOCX, ODT, RTF, EPUB, PDF (text only), Markdown, HTML, plain text | DOCX, ODT, RTF, PDF, Markdown, HTML, plain text |
+| Subtitles | SRT, WebVTT, ASS/SSA, SBV, LRC | SRT, WebVTT, ASS, SBV, LRC |
+| Maps | GeoJSON, GPX, KML | GeoJSON, GPX, KML |
 | Archives | ZIP, TAR, TAR.GZ, GZ | ZIP, TAR, TAR.GZ, GZ |
-| Documents | DOCX, PDF (text only), Markdown, HTML, plain text | DOCX, PDF, Markdown, HTML, plain text; any picture to PDF |
-| Audio | WAV, AIFF, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A (decoded by the browser) | WAV, AIFF, MP3 |
+| Audio | WAV, AIFF, AU, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A (decoded by the browser) | WAV, AIFF, AU, MP3 |
 
 The full list with the exact caveats is in [docs/FORMATS.md](docs/FORMATS.md).
 

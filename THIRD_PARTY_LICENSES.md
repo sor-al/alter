@@ -23,6 +23,7 @@ If you build Alter yourself, `npm run build` reproduces these files from the unm
 | Library | Used for | Licence |
 |---|---|---|
 | fflate | zip, gzip, zlib (archives, 3MF, XLSX, WOFF, DOCX, PDF) | MIT |
+| UTIF.js (Photopea) with pako | reading and writing TIFF | MIT |
 | pdfjs-dist (Mozilla pdf.js) | reading text from PDF files | Apache-2.0 |
 | ag-psd | reading Photoshop PSD | MIT |
 | dxf-parser | reading DXF | MIT |

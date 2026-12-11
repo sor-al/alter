@@ -26,5 +26,13 @@ own output:
 | `report.pdf` | reportlab |
 | `sample-readme.md`, `page.html`, `letter.txt` | by hand |
 | `tone.wav/flac/ogg/mp3`, `tone24.wav`, `tone-float.wav` | libsndfile via soundfile (one second, 440 Hz left, 660 Hz right) |
+| `icon-png.ico`, `icon-bmp.ico`, `icon.icns`, `picture.pcx`, `picture-pal.pcx`, `picture.tif`, `picture-lzw.tif`, `picture-dxt1/3/5.dds`, `picture-rgba.dds` | Pillow |
+| `tiny.hdr`, `tiny.xbm`, `cube.vtk`, `tetra.amf`, `tetra.3ds`, `letter.rtf` | by hand (a few bytes or lines each) |
+| `box.dae` | pycollada via trimesh |
+| `doc.json`, `doc.msgpack`, `doc.cbor` | Python (msgpack, cbor2) |
+| `library.xml`, `settings.ini`, `sheet.tsv`, `movie.srt/vtt/ass`, `song.lrc`, `walk.gpx`, `places.kml`, `shapes.geojson`, `plan.ics`, `people.vcf` | by hand |
+| `tone.au`, `tone-ulaw.au` | libsndfile via soundfile |
+| `notes.odt` | odfpy |
+| `tiny.epub` | ebooklib |
 
 The scripts used to generate them are not part of this repository: they are not needed to build, run or test Alter, so they were left out of the public release.

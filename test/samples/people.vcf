@@ -1,0 +1,8 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Ada Lovelace
+N:Lovelace;Ada;;;
+TEL;TYPE=CELL:+44 20 7946 0000
+EMAIL;TYPE=INTERNET:ada@example.com
+ORG:Analytical Engines
+END:VCARD

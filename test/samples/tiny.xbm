@@ -1,0 +1,4 @@
+#define tiny_width 8
+#define tiny_height 2
+static unsigned char tiny_bits[] = {
+   0x0f, 0xf0 };

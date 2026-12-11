@@ -3,7 +3,7 @@ import { decodeText } from '../lib/text.js';
 import { csvEscape, guessType, parseCsv, toMatrix } from '../lib/table.js';
 
 export default {
-  id: 'csv', name: 'CSV', group: 'Data', exts: ['csv', 'tsv'], mime: 'text/csv',
+  id: 'csv', name: 'CSV', group: 'Data', exts: ['csv'], mime: 'text/csv',
   decode: {
     kind: 'data', status: 'local', note: 'Values stay as text unless you turn on number detection.',
     options: [

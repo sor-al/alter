@@ -7,7 +7,7 @@ import { STATUS } from '../core/registry.js';
 const ver = new URL(import.meta.url).search;                       // keeps ?v= cache numbers working for the worker too
 const WORKER_URL = new URL('worker.js' + ver, import.meta.url).href;
 
-const DEFAULT_TARGET = { image: 'png', mesh: 'stl', drawing: 'svg', font: 'woff2', data: 'json', archive: 'zip', audio: 'wav', document: 'docx' };
+const DEFAULT_TARGET = { image: 'png', mesh: 'stl', drawing: 'svg', font: 'woff2', data: 'json', archive: 'zip', audio: 'wav', document: 'docx', subtitles: 'vtt', geo: 'geojson' };
 const GLYPH = { local: '●', lossy: '◐', impossible: '✕' };
 
 function h(tag, props = {}, ...kids) {
