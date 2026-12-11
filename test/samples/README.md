@@ -18,6 +18,13 @@ own output:
 | `sample.ttf/woff/woff2` | fontTools (three square glyphs) |
 | `people.json/csv/xlsx`, `config.yaml/toml` | Python (csv, openpyxl) and by hand |
 | `bundle.zip/tar/tar.gz`, `notes.txt.gz` | Python (zipfile, tarfile, gzip) |
+| `picture-raw.tga`, `picture-rle.tga`, `picture.ppm`, `picture-grey.pgm`, `picture-bw.pbm` | Pillow (a red square, green circle and half-transparent blue stripe) |
+| `box.off` | by hand (a unit cube) |
+| `events.jsonl` | by hand |
+| `tone.aiff` | libsndfile via soundfile |
+| `notes.docx` | python-docx |
+| `report.pdf` | reportlab |
+| `sample-readme.md`, `page.html`, `letter.txt` | by hand |
 | `tone.wav/flac/ogg/mp3`, `tone24.wav`, `tone-float.wav` | libsndfile via soundfile (one second, 440 Hz left, 660 Hz right) |
 
 The scripts used to generate them are not part of this repository: they are not needed to build, run or test Alter, so they were left out of the public release.

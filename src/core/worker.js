@@ -12,7 +12,8 @@ self.onmessage = async ({ data: msg }) => {
   if (msg.type !== 'run') return;
   const { id } = msg;
   try {
-    const from = registry.get(msg.from), to = registry.get(msg.to);
+    const path = registry.pair(msg.from, msg.to);
+    const from = { ...path.from, decode: path.decode }, to = { ...path.to, encode: path.encode };
     const out = await runPipeline({
       from, to, bytes: msg.bytes, data: msg.data, options: msg.options, filename: msg.filename,
       makeCtx: makeBrowserCtx,

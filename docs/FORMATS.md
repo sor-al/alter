@@ -17,6 +17,9 @@ reader or its writer is. Nothing here uploads anything.
 | AVIF | local | no | Decoded by your browser. Writing AVIF is not offered because browsers can't write it reliably. |
 | HEIC / HEIF | local | no | libheif (LGPL-3.0). Main picture only. |
 | PSD | lossy | no | Flattened picture; the file must have been saved with "Maximize Compatibility". |
+| TGA | local | local | Palette, truecolour and grey, plain or RLE read. Written as 32-bit with alpha. |
+| QOI | local | local | Lossless. |
+| PPM / PGM / PBM | local | lossy | Netpbm, plain and binary read. Written as a colour PPM, so transparency becomes white. |
 | SVG | local | local | Reading draws it at a size you choose (your browser draws it; nothing inside it is fetched). Writing SVG is for DXF drawings. |
 
 ### 3D and engineering
@@ -24,6 +27,7 @@ reader or its writer is. Nothing here uploads anything.
 |---|---|---|---|
 | STL | local | local | Binary and ASCII read; binary written. |
 | OBJ | lossy | local | Shapes only: materials, textures and normals are dropped. |
+| OFF | lossy | local | Text OFF; colours dropped, polygons split into triangles. |
 | PLY | lossy | local | ASCII and binary read; binary written. Colours dropped. |
 | GLB | lossy | local | Shapes and placement; materials, animation and skins dropped. Draco/Meshopt compressed files are refused with a clear message. |
 | glTF | lossy | no | Only when geometry is embedded in the file. |
@@ -48,12 +52,23 @@ releases can import those. You keep the shape, not the parametric history.
 **DWG:** the only open DWG reader (LibreDWG) is GPL-3.0, which would force Alter's whole bundle to GPL-3.0. Save as DXF
 from your design program instead.
 
+### Documents
+| Format | Reads | Writes | Notes |
+|---|---|---|---|
+| DOCX (Word) | lossy | local | Reads text, headings, bold, italic, lists; tables become lines of text. Pictures, layout, fonts, comments and tracked changes are dropped. Writes a clean, plain document with real headings and lists. Old `.doc` files are not supported. |
+| PDF | lossy | lossy | Reads the **text only** (pdf.js), rebuilding headings, paragraphs and bullet lists from position and size. Layout, columns, tables and pictures are not kept, and **scanned PDFs have no text** to take (no OCR). Writes plain A4 pages in the standard Helvetica fonts; characters outside Western European text become "?". A picture can also be written as a one-page PDF (local). |
+| Markdown | lossy | local | Headings, paragraphs, bold, italic, lists. Links, tables, code formatting and pictures are simplified. |
+| HTML | lossy | local | Text, headings, bold, italic, lists. Styling, tables, links, pictures dropped. Scripts are never run. |
+| Plain text | local | lossy | Writing drops bold, italic and heading marks. |
+
+PDF to Word is therefore "get the words out", not "same pages in Word". Password-protected PDFs are refused with a message.
+
 ### Fonts
 TTF, OTF, WOFF and WOFF2 convert between each other **without changing the outlines**, so every glyph is byte-exact. TTF
 ↔ OTF is not offered: it would mean redrawing every curve (quadratic ↔ cubic), which Alter does not do.
 
 ### Data
-JSON, CSV/TSV, YAML, TOML and XLSX. CSV values stay text unless you tick "Detect numbers". XLSX reads the first sheet
+JSON, JSON Lines (one value per line), CSV/TSV, YAML, TOML and XLSX. CSV values stay text unless you tick "Detect numbers". XLSX reads the first sheet
 as values (formulas keep their last result, dates come through as Excel serial numbers). TOML needs a top-level table
 and has no null. A conversion that can't fit the data (a nested object into CSV) says so.
 
@@ -62,7 +77,7 @@ ZIP, TAR, TAR.GZ and GZ convert between each other. Paths that try to leave the 
 are unpacked in memory, with a 1.5 GB cap. Password-protected zips can't be opened.
 
 ### Audio
-WAV (16/24-bit PCM, 32/64-bit float) reads and writes. MP3 writes (LAME, LGPL). FLAC, Ogg Vorbis/Opus and AAC/M4A are
+WAV (16/24-bit PCM, 32/64-bit float) and AIFF (PCM, 16/24-bit written) read and write. MP3 writes (LAME, LGPL). FLAC, Ogg Vorbis/Opus and AAC/M4A are
 decoded by your browser, so exactly what opens depends on the browser. Decoding keeps the file's own sample rate.
 
 ## Not built yet

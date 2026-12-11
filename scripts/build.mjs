@@ -60,6 +60,7 @@ const licenses = {
   'wawoff2-MIT.txt': 'node_modules/wawoff2/LICENSE',
   'ag-psd-MIT.txt': 'node_modules/ag-psd/LICENSE',
   'fflate-MIT.txt': 'node_modules/fflate/LICENSE',
+  'pdfjs-Apache-2.0.txt': 'node_modules/pdfjs-dist/LICENSE',
   'dxf-parser-MIT.txt': 'node_modules/dxf-parser/LICENSE',
   'yaml-ISC.txt': 'node_modules/yaml/LICENSE',
   'smol-toml-BSD-3-Clause.txt': 'node_modules/smol-toml/LICENSE',

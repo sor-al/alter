@@ -17,14 +17,15 @@ files, glTF/STL/3MF models, fonts, spreadsheets and archives, with an honest lab
 
 | Group | Reads | Writes |
 |---|---|---|
-| Images | PNG, JPEG, WebP, BMP, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG | PNG, JPEG, WebP, BMP, ICO |
-| 3D models | STL, OBJ, PLY, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, GLB, 3MF |
+| Images | PNG, JPEG, WebP, BMP, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG, TGA, QOI, PPM/PGM/PBM | PNG, JPEG, WebP, BMP, ICO, TGA, QOI, PPM |
+| 3D models | STL, OBJ, PLY, OFF, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, OFF, GLB, 3MF |
 | Engineering | STEP, IGES, BREP (meshed) | via the 3D formats above |
 | Drawings | DXF (2D) | SVG |
 | Fonts | TTF, OTF, WOFF, WOFF2 | TTF, OTF, WOFF, WOFF2 |
-| Data | JSON, CSV/TSV, YAML, TOML, XLSX | JSON, CSV, YAML, TOML, XLSX |
+| Data | JSON, JSON Lines, CSV/TSV, YAML, TOML, XLSX | JSON, JSON Lines, CSV, YAML, TOML, XLSX |
 | Archives | ZIP, TAR, TAR.GZ, GZ | ZIP, TAR, TAR.GZ, GZ |
-| Audio | WAV, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A (decoded by the browser) | WAV, MP3 |
+| Documents | DOCX, PDF (text only), Markdown, HTML, plain text | DOCX, PDF, Markdown, HTML, plain text; any picture to PDF |
+| Audio | WAV, AIFF, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A (decoded by the browser) | WAV, AIFF, MP3 |
 
 The full list with the exact caveats is in [docs/FORMATS.md](docs/FORMATS.md).
 

@@ -40,7 +40,8 @@ export function createClient({ workerUrl }) {
   async function convertInner({ file, fromId, toId, options, onProgress }, mine) {
     const stopIfCancelled = () => { if (mine.cancelled) throw new ConvertError('Cancelled.', 'cancelled'); };
     const from = registry.get(fromId), to = registry.get(toId);
-    if (!registry.pair(fromId, toId)) throw new ConvertError(`Alter can't convert ${from.name} to ${to.name}.`, 'no-path');
+    const path = registry.pair(fromId, toId);
+    if (!path) throw new ConvertError(`Alter can't convert ${from.name} to ${to.name}.`, 'no-path');
     if (file.size > LIMITS.maxBytes) throw new ConvertError(`This file is ${(file.size / 2 ** 20).toFixed(0)} MB. Alter handles files up to ${LIMITS.maxBytes / 2 ** 20} MB in the browser.`, 'too-big');
 
     onProgress(0, 'Reading file');
@@ -55,11 +56,11 @@ export function createClient({ workerUrl }) {
 
     // Steps that need the page itself (images from SVG, audio decoding) run here first.
     let share = 0;
-    if (from.decode.mainThread) {
-      share = from.decode.share ?? 0.4;
+    if (path.decode.mainThread) {
+      share = path.decode.share ?? 0.4;
       const { runPipelineDecodeOnly } = await import('./main-decode.js');
       msg.data = await runPipelineDecodeOnly({
-        from, bytes, options, filename: file.name, makeCtx: makeBrowserCtx,
+        from: { ...from, decode: path.decode }, bytes, options, filename: file.name, makeCtx: makeBrowserCtx,
         onProgress: (v, s) => onProgress(v == null ? null : v * share, s),
       });
       transfer = collectTransfer(msg.data);

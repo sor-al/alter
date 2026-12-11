@@ -9,6 +9,12 @@ import avif from './avif.js';
 import heic from './heic.js';
 import psd from './psd.js';
 import svg from './svg.js';
+import tga from './tga.js';
+import qoi from './qoi.js';
+import pnm from './pnm.js';
+import off from './off.js';
+import ndjson from './ndjson.js';
+import aiff from './aiff.js';
 import stl from './stl.js';
 import obj from './obj.js';
 import ply from './ply.js';
@@ -35,14 +41,20 @@ import gz from './gz.js';
 import wav from './wav.js';
 import mp3 from './mp3.js';
 import compressedAudio from './audio-decode.js';
+import txt from './txt.js';
+import md from './md.js';
+import html from './html.js';
+import docx from './docx.js';
+import pdf from './pdf.js';
 import proprietary from './proprietary.js';
 
 export default [
-  png, jpg, webp, bmp, ico, gif, avif, heic, psd, svg,
-  stl, obj, ply, glb, gltf, threemf, step, iges, brep, dxf,
+  png, jpg, webp, bmp, ico, gif, avif, heic, psd, svg, tga, qoi, pnm,
+  stl, obj, ply, glb, gltf, threemf, step, iges, brep, dxf, off,
   ttf, otf, woff, woff2,
-  json, csv, yaml, toml, xlsx,
+  json, ndjson, csv, yaml, toml, xlsx,
   zip, tar, tgz, gz,
-  wav, mp3, ...compressedAudio,
+  wav, aiff, mp3, ...compressedAudio,
+  txt, md, html, docx, pdf,
   ...proprietary,
 ];

@@ -40,14 +40,21 @@ export function createRegistry(formats) {
     return null;
   }
 
+  // A format has one main reader and writer, and may list more in decodeAlt / encodeAlt (a PDF can be read as
+  // text or as pictures of its pages). The first reader and writer that handle the same kind of data are used.
   function pair(from, to) {
-    if (!from.decode || !to.encode || from.id === to.id) return null;
-    if (from.decode.kind !== to.encode.kind) return null;
-    if (from.decode.family && to.encode.needs && from.decode.family !== to.encode.needs) return null;
-    const status = from.decode.status === 'lossy' || to.encode.status === 'lossy' ? 'lossy' : 'local';
-    const notes = [from.decode.note, to.encode.note].filter(Boolean);
-    const options = [...(from.decode.options || []), ...(to.encode.options || [])];
-    return { from, to, status, notes, options };
+    if (!from || !to || from.id === to.id) return null;
+    for (const decode of [from.decode, ...(from.decodeAlt || [])]) {
+      for (const encode of [to.encode, ...(to.encodeAlt || [])]) {
+        if (!decode || !encode || decode.kind !== encode.kind) continue;
+        if (decode.family && encode.needs && decode.family !== encode.needs) continue;
+        const status = decode.status === 'lossy' || encode.status === 'lossy' ? 'lossy' : 'local';
+        const notes = [decode.note, encode.note].filter(Boolean);
+        const options = [...(decode.options || []), ...(encode.options || [])];
+        return { from, to, decode, encode, status, notes, options };
+      }
+    }
+    return null;
   }
 
   function targetsFor(fromId) {

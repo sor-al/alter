@@ -24,8 +24,10 @@ export async function decode(file, options = {}) {
 }
 
 export async function convert(file, toId, options = {}) {
-  const from = registry.detect(file).format, to = registry.get(toId);
-  if (!registry.pair(from.id, to.id)) throw new Error(`no path ${from.id} -> ${to.id}`);
+  const found = registry.detect(file).format;
+  const path = registry.pair(found.id, toId);
+  if (!path) throw new Error(`no path ${found.id} -> ${toId}`);
+  const from = { ...found, decode: path.decode }, to = { ...path.to, encode: path.encode };
   const progress = [];
   const out = await runPipeline({ from, to, bytes: sample(file), options, filename: file, makeCtx, onProgress: (v) => progress.push(v) });
   out.progress = progress;
@@ -34,7 +36,8 @@ export async function convert(file, toId, options = {}) {
 
 // Run a conversion from bytes we already produced (for round trips).
 export async function convertBytes(bytes, name, toId, options = {}) {
-  const from = registry.detect(name).format, to = registry.get(toId);
+  const found = registry.detect(name).format, path = registry.pair(found.id, toId);
+  const from = { ...found, decode: path.decode }, to = { ...path.to, encode: path.encode };
   return runPipeline({ from, to, bytes, options, filename: name, makeCtx, onProgress() {} });
 }
 
