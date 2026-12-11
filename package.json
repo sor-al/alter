@@ -8,8 +8,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test \"test/node/*.test.mjs\"",
-    "serve": "node scripts/serve.mjs",
-    "samples": "node scripts/make-samples.mjs"
+    "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",

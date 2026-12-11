@@ -11,7 +11,7 @@ Thank you. The most useful contribution is a new format, and adding one is a sin
    done, say so rather than faking it.
 3. **Licences matter.** Read [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) before adding a dependency. MIT, BSD,
    ISC and Apache-2.0 are fine; LGPL only as a separate unmodified file under `vendor/`; no GPL or AGPL.
-4. **Test files are original.** Make your samples yourself (a script in `tools/` is ideal) or use files with a clearly
+4. **Test files are original.** Make your samples yourself or use files with a clearly
    open licence, and say which in `test/samples/README.md`. No copyrighted engineering, game or media files.
 5. **Hosting limit:** no single file may exceed 25 MiB (the build fails if one does). Load big things lazily.
 
@@ -93,7 +93,7 @@ Add the `import` and put it in the array. A test fails if a file in `src/formats
 
 ### 4. Add a sample and a test
 
-* Put a small sample in `test/samples/`, made by a script in `tools/` (see `tools/make-samples.py`) or by hand. Prefer
+* Put a small sample in `test/samples/`, made by hand or with a small script of your own. Prefer
   a file written by an **independent** program: that proves Alter reads the real thing, not just its own output.
 * Add Node tests in `test/node/` (copy the style of `formats.test.mjs`). Check real content: sizes, volumes, pixel
   colours, bytes, not just "it didn't crash".
