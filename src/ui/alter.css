@@ -91,7 +91,10 @@
 .alter-formats { margin-top: var(--alter-gap); border: 1px solid var(--alter-border); border-radius: var(--alter-radius); background: var(--alter-surface); padding: 4px 14px; }
 .alter-formats summary { cursor: pointer; padding: 10px 0; font-weight: 600; min-height: 44px; }
 .alter-formats h3 { font-size: 1rem; margin: 14px 0 6px; }
-.alter-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.alter-table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+/* Each group is its own table, so the columns are fixed to make them line up down the whole list. */
+.alter-table thead th:first-child { width: 50%; }
+.alter-table th, .alter-table td { overflow-wrap: break-word; }
 .alter-table th, .alter-table td { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--alter-border); vertical-align: top; font-weight: 400; }
 .alter-table thead th { font-weight: 600; border-top: 0; }
 .alter-table tbody th small { color: var(--alter-muted); }
@@ -100,5 +103,7 @@
 @media (max-width: 480px) {
   .alter-table { font-size: .85rem; }
   .alter-badge { white-space: normal; }
+  .alter-table thead th:first-child { width: 44%; }
+  .alter-table .alter-badge { border: 0; border-radius: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .alter * { transition: none !important; } }
