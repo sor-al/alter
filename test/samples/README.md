@@ -34,5 +34,7 @@ own output:
 | `tone.au`, `tone-ulaw.au` | libsndfile via soundfile |
 | `notes.odt` | odfpy |
 | `tiny.epub` | ebooklib |
+| `shape.sgi`, `shape.gif`, `prefs.plist` | Pillow, plistlib |
+| `tiny.pam`, `tiny.wbmp`, `tiny.xpm`, `config.json5`, `refs.bib`, `feeds.opml`, `posts.rss`, `colours.*` | by hand |
 
 The scripts used to generate them are not part of this repository: they are not needed to build, run or test Alter, so they were left out of the public release.

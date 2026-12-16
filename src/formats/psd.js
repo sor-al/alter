@@ -20,4 +20,13 @@ export default {
       return { width, height, data: data instanceof Uint8ClampedArray ? data : new Uint8ClampedArray(data) };
     },
   },
+  encode: {
+    kind: 'image', status: 'local', note: 'One flat layer (no layers, masks or effects).',
+    run: async ({ width, height, data }) => {
+      const mod = await import('ag-psd');
+      const { writePsd } = mod.writePsd ? mod : mod.default;
+      const out = writePsd({ width, height, imageData: { width, height, data: new Uint8ClampedArray(data) } }, { generateThumbnail: false, noBackground: true });
+      return { bytes: new Uint8Array(out) };
+    },
+  },
 };

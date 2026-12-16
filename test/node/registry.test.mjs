@@ -15,17 +15,8 @@ test('detects extensions, including double ones', () => {
   assert.equal(registry.detect('a.PNG').format.id, 'png');
   assert.equal(registry.detect('x.tar.gz').format.id, 'tgz');
   assert.equal(registry.detect('x.notes.gz').format.id, 'gz');
-  assert.equal(registry.detect('part.SLDPRT').format.id, 'sldprt');
+  assert.equal(registry.detect('part.STL').format.id, 'stl');
   assert.equal(registry.detect('mystery.xyz'), null);
-});
-
-test('SolidWorks files are recognised but never convertible', () => {
-  for (const f of ['a.sldprt', 'b.sldasm', 'c.slddrw']) {
-    const { format } = registry.detect(f);
-    assert.ok(format.impossible.note.includes('closed'));
-    assert.match(format.impossible.workaround, format.id === 'slddrw' ? /DXF/ : /STEP/);
-    assert.deepEqual(registry.targetsFor(format.id), []);
-  }
 });
 
 test('pairs are only offered between matching kinds', () => {

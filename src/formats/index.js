@@ -64,21 +64,25 @@ import subtitles from './subtitles.js';
 import geo from './geo.js';
 import contacts from './contacts.js';
 import au from './au.js';
+import pam from './pam.js';
+import xpm from './xpm.js';
+import sgi from './sgi.js';
+import wbmp from './wbmp.js';
+import palettes from './palettes.js';
+import textData from './text-data.js';
 import xml from './xml.js';
 import ini from './ini.js';
 import tsv from './tsv.js';
 import tables from './tables.js';
 import binaryData from './binary-data.js';
-import proprietary from './proprietary.js';
 
 export default [
-  png, jpg, webp, bmp, ico, gif, avif, heic, psd, svg, tga, qoi, pnm, tiff, icns, pcx, dds, hdr, farbfeld, xbm,
+  png, jpg, webp, bmp, ico, gif, avif, heic, psd, svg, tga, qoi, pnm, pam, tiff, xpm, sgi, wbmp, icns, pcx, dds, hdr, farbfeld, xbm,
   stl, obj, ply, glb, gltf, threemf, step, iges, brep, dxf, off, dae, amf, vtk, threeds,
   ttf, otf, woff, woff2,
-  json, ndjson, csv, tsv, yaml, toml, xml, ini, xlsx, ...contacts, ...binaryData, ...tables,
+  json, ndjson, csv, tsv, yaml, toml, xml, ini, xlsx, ...textData, ...contacts, ...binaryData, ...tables,
   zip, tar, tgz, gz,
   wav, aiff, au, mp3, ...compressedAudio,
-  ...subtitles, ...geo,
+  ...subtitles, ...geo, ...palettes,
   txt, md, html, docx, pdf, rtf, odt, epub,
-  ...proprietary,
 ];

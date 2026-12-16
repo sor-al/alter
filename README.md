@@ -17,27 +17,20 @@ files, glTF/STL/3MF models, fonts, spreadsheets and archives, with an honest lab
 
 | Group | Reads | Writes |
 |---|---|---|
-| Images | PNG, JPEG, WebP, BMP, ICO/CUR, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG, TGA, QOI, PPM/PGM/PBM, TIFF, ICNS, PCX, DDS, Radiance HDR, farbfeld, XBM | PNG, JPEG, WebP, BMP, ICO, TGA, QOI, PPM, TIFF, ICNS, PCX, DDS, HDR, farbfeld, XBM; any picture to PDF |
-| 3D models | STL, OBJ, PLY, OFF, DAE (COLLADA), AMF, VTK, 3DS, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, OFF, DAE, AMF, VTK, GLB, 3MF |
+| Images | PNG, JPEG, WebP, BMP, ICO/CUR, GIF (first frame), AVIF, HEIC/HEIF, PSD (flattened), SVG, TGA, QOI, PPM/PGM/PBM, PAM, TIFF, ICNS, PCX, DDS, Radiance HDR, farbfeld, XBM, XPM, SGI, WBMP | PNG, JPEG, WebP, BMP, ICO, GIF, PSD, TGA, QOI, PPM, PAM, TIFF, ICNS, PCX, DDS, HDR, farbfeld, XBM, XPM, SGI, WBMP; any picture to PDF |
+| 3D models | STL, OBJ, PLY, OFF, DAE (COLLADA), AMF, VTK, 3DS, GLB, glTF (embedded), 3MF | STL, OBJ, PLY, OFF, DAE, AMF, VTK, GLB, glTF, 3MF |
 | Engineering | STEP, IGES, BREP (meshed) | via the 3D formats above |
 | Drawings | DXF (2D) | SVG |
 | Fonts | TTF, OTF, WOFF, WOFF2 | TTF, OTF, WOFF, WOFF2 |
-| Data | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI/.properties/.env, XLSX, MessagePack, CBOR, calendars (ICS), contacts (VCF) | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI, XLSX, MessagePack, CBOR, ICS, VCF, Markdown and HTML tables |
+| Data | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI/.properties/.env, XLSX, MessagePack, CBOR, JSON5, plist, BibTeX, OPML, RSS/Atom, calendars (ICS), contacts (VCF) | JSON, JSON Lines, CSV, TSV, YAML, TOML, XML, INI, XLSX, MessagePack, CBOR, plist, BibTeX, SQL, ICS, VCF, Markdown and HTML tables |
 | Documents | DOCX, ODT, RTF, EPUB, PDF (text only), Markdown, HTML, plain text | DOCX, ODT, RTF, PDF, Markdown, HTML, plain text |
 | Subtitles | SRT, WebVTT, ASS/SSA, SBV, LRC | SRT, WebVTT, ASS, SBV, LRC |
 | Maps | GeoJSON, GPX, KML | GeoJSON, GPX, KML |
+| Palettes | GIMP GPL, JASC PAL, Adobe ACT, hex lists, CSS variables | the same |
 | Archives | ZIP, TAR, TAR.GZ, GZ | ZIP, TAR, TAR.GZ, GZ |
 | Audio | WAV, AIFF, AU, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A (decoded by the browser) | WAV, AIFF, AU, MP3 |
 
 The full list with the exact caveats is in [docs/FORMATS.md](docs/FORMATS.md).
-
-### SolidWorks and other closed engineering formats
-
-Alter recognises `.sldprt`, `.sldasm`, `.slddrw` (and Inventor, Fusion, CATIA and DWG files) and tells you plainly that
-it can't convert them. SolidWorks files are a closed binary format with no public specification and no open library
-that can read or write them, so a "2026 → 2025" downgrade is not something any tool outside SolidWorks can do. The
-realistic route is to export **STEP** or **Parasolid** from SolidWorks (older releases can import those) and use Alter
-for what comes after. You get the shape, not the feature tree.
 
 ## Run it
 

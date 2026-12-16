@@ -1,0 +1,2 @@
+// comment
+{ name: 'Alter', /* c */ list: [1, 2, 0x10,], nested: { 'k-1': +.5, t: true, }, }

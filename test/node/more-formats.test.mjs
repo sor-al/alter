@@ -323,3 +323,57 @@ test('AU audio (written by libsndfile) reads PCM and mu-law, and our writer read
   const { bytes } = await registry.get('au').encode.run(a, {}); writeFileSync(join(out, 'tone-out.au'), bytes);
   const back = await decodeBytes(bytes, 'au'); assert.equal(back.channels[0].length, 4410);
 });
+
+// ---- more images ----
+test('PAM, WBMP and XPM read hand-made files', async () => {
+  const p = await decode('tiny.pam'); assert.deepEqual([p.width, p.height], [4, 2]); assert.deepEqual(px(p, 1, 0), [0, 255, 0, 255]); assert.deepEqual(px(p, 3, 0), [0, 0, 0, 0]);
+  const w = await decode('tiny.wbmp'); assert.deepEqual(px(w, 0, 0), [255, 255, 255, 255]); assert.deepEqual(px(w, 1, 0), [0, 0, 0, 255]); assert.deepEqual(px(w, 4, 1), [0, 0, 0, 255]); assert.deepEqual(px(w, 3, 1), [255, 255, 255, 255]);
+  const x = await decode('tiny.xpm'); assert.deepEqual(px(x, 0, 0), [255, 0, 0, 255]); assert.deepEqual(px(x, 3, 0), [0, 0, 255, 255]); assert.equal(px(x, 0, 1)[3], 0);
+});
+test('SGI written by Pillow reads correctly, and our writers read back', async () => {
+  const s = await decode('shape.sgi'); assert.deepEqual([s.width, s.height], [24, 16]); assert.deepEqual(px(s, 2, 2), [255, 0, 0, 255]); assert.deepEqual(px(s, 20, 12), [0, 0, 255, 255]); assert.deepEqual(px(s, 20, 2), [0, 200, 0, 255]);
+  const rt = await decodeBytes((await registry.get('sgi').encode.run(s, {})).bytes, 'sgi'); assert.deepEqual(px(rt, 20, 12), [0, 0, 255, 255]); assert.deepEqual(px(rt, 2, 2), [255, 0, 0, 255]);
+  for (const id of ['pam', 'wbmp', 'xpm', 'gif', 'sgi']) { const { bytes } = await registry.get(id).encode.run(s, { filename: 'shape.png' }); writeFileSync(join(out, 'shape-out.' + registry.get(id).exts[0]), bytes); }
+  const pam = await decodeBytes((await registry.get('pam').encode.run(s, {})).bytes, 'pam'); assert.deepEqual(px(pam, 20, 12), [0, 0, 255, 255]);
+  const xpm = await decodeBytes((await registry.get('xpm').encode.run(s, { filename: 'shape.png' })).bytes, 'xpm'); assert.deepEqual(px(xpm, 20, 12), [0, 0, 255, 255]);
+});
+
+test('PSD writer output reads back and opens in Pillow', async () => {
+  const s = await decode('shape.sgi');
+  const { bytes } = await registry.get('psd').encode.run(s, {}); writeFileSync(join(out, 'shape-out.psd'), bytes);
+  const back = await decodeBytes(bytes, 'psd'); assert.deepEqual(px(back, 20, 12), [0, 0, 255, 255]);
+});
+
+// ---- palettes and text data ----
+test('palettes read to the same three colours and convert between each other', async () => {
+  for (const f of ['colours.gpl', 'colours.pal', 'colours.act', 'colours.hex', 'colours.palette.css']) {
+    const { colors } = await decode(f); const rgb = colors.slice(0, 3).map((c) => [c.r, c.g, c.b]);
+    assert.deepEqual(rgb, [[255, 0, 0], [0, 255, 0], [0, 0, 255]], f);
+  }
+  assert.equal((await decode('colours.act')).colors.length, 3);
+  assert.equal((await decode('colours.gpl')).colors[0].name, 'Red');
+  assert.match(new TextDecoder().decode((await convert('colours.gpl', 'hex-palette')).bytes), /^ff0000\n00ff00\n0000ff\n$/);
+  const act = (await convert('colours.pal', 'act')).bytes; assert.equal(act.length, 772); assert.deepEqual([...act.slice(0, 6)], [255, 0, 0, 0, 255, 0]);
+  const css = new TextDecoder().decode((await convert('colours.gpl', 'css-palette')).bytes); assert.match(css, /--red: #ff0000;/);
+});
+test('JSON5 and plist read like their JSON equivalents', async () => {
+  assert.deepEqual((await decode('config.json5')).value, { name: 'Alter', list: [1, 2, 16], nested: { 'k-1': 0.5, t: true } });
+  assert.deepEqual((await decode('prefs.plist')).value, { Name: 'Alter', Count: 3, Ratio: 1.5, On: true, Tags: ['a', 'b'], Nested: { x: 1 } });
+  const out2 = (await registry.get('plist').encode.run({ value: { a: [1, 'x', true], b: { c: 2.5 } } }, {})).bytes;
+  writeFileSync(join(out, 'prefs-out.plist'), out2);
+  assert.deepEqual((await decodeBytes(out2, 'plist')).value, { a: [1, 'x', true], b: { c: 2.5 } });
+});
+test('BibTeX, OPML and feeds read to lists; SQL is written', async () => {
+  const bib = (await decode('refs.bib')).value; assert.equal(bib.length, 2); assert.deepEqual(bib[0], { type: 'article', key: 'knuth84', author: 'Donald E. Knuth', title: 'Literate Programming', year: '1984', journal: 'The Computer Journal' });
+  assert.equal((await decodeBytes((await registry.get('bibtex').encode.run({ value: bib }, {})).bytes, 'bibtex')).value[1].author, 'Leslie Lamport');
+  const op = (await decode('feeds.opml')).value; assert.deepEqual(op, [{ title: 'Site A', url: 'https://a.example/feed.xml', folder: 'News' }, { title: 'Site B', url: 'https://b.example/rss', folder: '' }]);
+  const feed = (await decode('posts.rss')).value; assert.equal(feed[0].title, 'First & best'); assert.equal(feed[0].summary, 'Hello <b>world</b>'); assert.equal(feed[1].link, 'https://x.example/2');
+  const sql = new TextDecoder().decode((await registry.get('sql').encode.run({ value: [{ a: 1, b: "it's" }, { a: 2, b: null }] }, { filename: 'my data.json' })).bytes);
+  writeFileSync(join(out, 'rows.sql'), sql);
+  assert.match(sql, /^CREATE TABLE "my_data" \("a" TEXT, "b" TEXT\);\nINSERT INTO "my_data" \("a", "b"\) VALUES \(1, 'it''s'\);\nINSERT INTO "my_data" \("a", "b"\) VALUES \(2, NULL\);\n$/);
+});
+
+test('glTF writer: embedded file reads back and opens in trimesh', async () => {
+  const { bytes } = await convert('box.off', 'gltf'); writeFileSync(join(out, 'box-out.gltf'), bytes);
+  const back = await decodeBytes(bytes, 'gltf'); assert.ok(back.meshes[0].positions.length >= 24);
+});

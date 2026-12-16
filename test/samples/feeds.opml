@@ -1,0 +1,1 @@
+<?xml version="1.0"?><opml version="2.0"><head><title>x</title></head><body><outline text="News"><outline text="Site A" type="rss" xmlUrl="https://a.example/feed.xml" htmlUrl="https://a.example"/></outline><outline text="Site B" xmlUrl="https://b.example/rss"/></body></opml>

@@ -13,6 +13,10 @@ reader or its writer is. Nothing here uploads anything.
 | WebP | local | lossy | Quality slider. |
 | BMP | local | local | 32-bit with alpha. |
 | ICO / CUR | lossy | lossy | Reads the largest picture (PNG or BMP entries). Writes PNG-based icons resized to 16 to 256 pixel squares. |
+| PAM | local | local | Netpbm with transparency. |
+| XPM | local | lossy | Linux icon source files; colour names beyond a basic set need # codes. Writes up to 256 colours. |
+| SGI | local | local | Reads plain and run-length files; writes plain RGBA. |
+| WBMP | local | lossy | Old mobile phone black and white pictures. |
 | TIFF | lossy | local | UTIF (MIT). First page, 8 bits per colour; most compressions read. Writes uncompressed RGBA. |
 | ICNS | lossy | lossy | macOS icons: reads the largest PNG inside; writes 16 to 1024 pixel PNG entries. |
 | PCX | local | lossy | Reads 8-bit palette, 24-bit and 1-bit; writes 24-bit (transparency becomes white). |
@@ -20,10 +24,10 @@ reader or its writer is. Nothing here uploads anything.
 | Radiance HDR | lossy | lossy | The brightness range is tone mapped to 8 bits when read (exposure option); written as normal-range HDR. |
 | farbfeld | lossy | local | 16-bit reduced to 8-bit when read. |
 | XBM | local | lossy | Black and white C-source bitmaps. |
-| GIF | lossy | no | First frame only. |
+| GIF | lossy | lossy | Reads the first frame only. Writes one frame in up to 256 colours with on/off transparency. |
 | AVIF | local | no | Decoded by your browser. Writing AVIF is not offered because browsers can't write it reliably. |
 | HEIC / HEIF | local | no | libheif (LGPL-3.0). Main picture only. |
-| PSD | lossy | no | Flattened picture; the file must have been saved with "Maximize Compatibility". |
+| PSD | lossy | local | Reads the flattened picture (the file must have been saved with "Maximize Compatibility"). Writes one flat layer. |
 | TGA | local | local | Palette, truecolour and grey, plain or RLE read. Written as 32-bit with alpha. |
 | QOI | local | local | Lossless. |
 | PPM / PGM / PBM | local | lossy | Netpbm, plain and binary read. Written as a colour PPM, so transparency becomes white. |
@@ -50,19 +54,6 @@ reader or its writer is. Nothing here uploads anything.
 
 STEP/IGES→mesh numbers are in millimetres. A mesh detail setting (draft, normal, fine) trades file size for smoothness.
 
-### Closed engineering formats: not possible
-`.sldprt`, `.sldasm`, `.slddrw` (SolidWorks), `.ipt`/`.iam` (Inventor), `.f3d` (Fusion), `.catpart`/`.catproduct`
-(CATIA) and `.dwg` (AutoCAD) are recognised and explained, never converted.
-
-**SolidWorks version downgrade ("2026 → 2025") is not possible.** The format is proprietary and unpublished; there is no
-open library that can write it, and SolidWorks itself offers no "save as older version" (it can open a one-release-newer
-file read-only from a service pack, without the feature tree). Reverse-engineering the format would run into the
-vendor's licence terms, and Alter will not fake a result. What works: in SolidWorks, *Save As* STEP or Parasolid; older
-releases can import those. You keep the shape, not the parametric history.
-
-**DWG:** the only open DWG reader (LibreDWG) is GPL-3.0, which would force Alter's whole bundle to GPL-3.0. Save as DXF
-from your design program instead.
-
 ### Documents
 | Format | Reads | Writes | Notes |
 |---|---|---|---|
@@ -80,6 +71,12 @@ PDF to Word is therefore "get the words out", not "same pages in Word". Password
 | ODT | lossy | local | Text, headings, bold, italic, lists. Pictures and layout dropped. |
 | RTF | lossy | local | Text, bold, italic, paragraphs, Unicode. Fonts, sizes, colours, tables and pictures dropped. |
 | EPUB | lossy | no | Chapter text in reading order. DRM-protected books are refused. |
+
+### Palettes
+GIMP (GPL), JASC (PAL), Adobe colour table (ACT), plain hex lists and CSS variables convert to each other. Names are kept where the format has them; ACT holds at most 256 colours.
+
+### More data
+JSON5 (read), property lists (XML kind; binary plists are refused with a hint), BibTeX, OPML and RSS/Atom feeds (read to lists), SQL (write: CREATE TABLE plus INSERTs, every column TEXT).
 
 ### Subtitles
 SRT, WebVTT, ASS/SSA, SBV and LRC all convert to each other. Text and timing are kept; styling, positions and colours are dropped. A shift option moves every time by a number of seconds. ASS is written with one plain style. LRC (lyrics) loses end times.
